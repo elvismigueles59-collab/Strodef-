@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Nataly Vision - Video en Vivo</title>
+    <title>Nataly Vision - Control de Dron</title>
     <style>
         body { background-color: #121212; color: #00ff00; font-family: monospace; text-align: center; padding: 20px; }
         h1 { border-bottom: 2px solid #00ff00; padding-bottom: 10px; }
         .panel { background-color: #1e1e1e; padding: 20px; border-radius: 10px; margin-top: 20px; }
         .alerta { color: red; font-weight: bold; font-size: 24px; }
+        .telemetria { display: flex; justify-content: space-around; font-size: 20px; font-weight: bold; margin-bottom: 20px; background: #000; padding: 10px; border: 1px solid #00ff00; border-radius: 5px; }
         .video-container { border: 3px solid #00ff00; border-radius: 5px; display: inline-block; margin-top: 10px; }
     </style>
 </head>
@@ -18,6 +19,13 @@
         <p class="alerta">🚨 PROTOCOLO DE RESCATE ACTIVO 🚨</p>
     </div>
 
+    <!-- PANEL DE TELEMETRÍA -->
+    <div class="telemetria">
+        <div>ALT: <span id="alt" style="color: cyan;">--</span> m</div>
+        <div>DIR: <span id="dir" style="color: yellow;">--</span> °</div>
+        <div>BAT: <span id="bat" style="color: red;">--</span> %</div>
+    </div>
+
     <div class="panel">
         <h2>📷 Visión Artificial (Tiempo Real)</h2>
         <div class="video-container">
@@ -26,11 +34,22 @@
     </div>
 
     <script>
-        // Este script actualiza la imagen desde la memoria RAM cada 50 milisegundos (20 FPS)
+        // Actualizar el video a 20 FPS
         setInterval(function() {
             var img = document.getElementById('stream');
             img.src = "/video_frame?t=" + new Date().getTime();
         }, 50);
+
+        // Pedir datos de telemetría cada 1 segundo
+        setInterval(function() {
+            fetch('/telemetry')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('alt').innerText = data.altitud;
+                    document.getElementById('dir').innerText = data.orientacion.toFixed(0);
+                    document.getElementById('bat').innerText = data.bateria.toFixed(1);
+                });
+        }, 1000);
     </script>
 </body>
 </html>

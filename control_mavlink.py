@@ -1,11 +1,15 @@
 from pymavlink import mavutil
 import time
+import random
 
 class ControlDron:
     def __init__(self, conexion="udpout:127.0.0.1:14550"):
         print(f"[MAVLINK] Iniciando conexión...")
         self.conectado = False
-        self.altitud_actual = 50.0 # El dron inicia a 50 metros
+        self.altitud_actual = 50.0 
+        self.bateria = 100.0
+        self.orientacion = 0.0
+        
         try:
             self.master = mavutil.mavlink_connection(conexion)
             self.master.wait_heartbeat(timeout=2)
@@ -16,7 +20,22 @@ class ControlDron:
             self.conectado = False
 
     def obtener_altitud(self):
+        # Simulamos que la batería baja y el dron gira
+        if self.bateria > 0:
+            self.bateria -= 0.1 
+        self.orientacion += random.uniform(-2.0, 2.0)
+        if self.orientacion > 360: self.orientacion = 0
+        if self.orientacion < 0: self.orientacion = 360
+        
         return self.altitud_actual
+
+    def obtener_telemetria(self):
+        # ESTA ES LA FUNCIÓN QUE FALTABA
+        return {
+            "altitud": self.altitud_actual,
+            "bateria": self.bateria,
+            "orientacion": self.orientacion
+        }
 
     def enviar_comando_hold(self):
         if not self.conectado:
