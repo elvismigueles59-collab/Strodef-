@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Nataly Vision - Video en Vivo</title>
+    <style>
+        body { background-color: #121212; color: #00ff00; font-family: monospace; text-align: center; padding: 20px; }
+        h1 { border-bottom: 2px solid #00ff00; padding-bottom: 10px; }
+        .panel { background-color: #1e1e1e; padding: 20px; border-radius: 10px; margin-top: 20px; }
+        .alerta { color: red; font-weight: bold; font-size: 24px; }
+        .video-container { border: 3px solid #00ff00; border-radius: 5px; display: inline-block; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🚁 NATALY VISION - LIVE FEED</h1>
+    
+    <div class="panel">
+        <h2>Estado del Sector:</h2>
+        <p class="alerta">🚨 PROTOCOLO DE RESCATE ACTIVO 🚨</p>
+    </div>
+
+    <div class="panel">
+        <h2>📷 Visión Artificial (Tiempo Real)</h2>
+        <div class="video-container">
+            <img id="stream" src="/video_frame" width="100%" style="max-width: 640px;" alt="Cargando video...">
+        </div>
+    </div>
+
+    <script>
+        // Este script actualiza la imagen desde la memoria RAM cada 50 milisegundos (20 FPS)
+        setInterval(function() {
+            var img = document.getElementById('stream');
+            img.src = "/video_frame?t=" + new Date().getTime();
+        }, 50);
+    </script>
+</body>
+</html>
