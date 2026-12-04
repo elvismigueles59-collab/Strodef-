@@ -26,6 +26,7 @@ El SDK ha sido validado en entornos Linux (2 vCPU, 1 GB de RAM, equivalentes a u
 * Cámara compatible con OpenCV
 
 ### Instalación rápida (Termux / Linux)
+
 git clone https://github.com/elvismigueles59-collab/Strodef-.git
 cd Strodef-
 pkg install python python-pip opencv-python numpy
@@ -37,7 +38,8 @@ pip install pymavlink==2.4.43
 Si no quieres preocuparte por instalar dependencias manualmente, puedes usar Docker. 
 
 1. Construye la imagen:
-   ```bash
+  
+ ```bash
    docker build -t nataly-vision .
 
 docker run --rm -it nataly-vision
