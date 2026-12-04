@@ -34,10 +34,6 @@ pip install -r requirements.txt
 pip install pymavlink==2.4.43
 ---
 
-## Contacto
-¿Tienes preguntas o quieres colaborar? 
-- **Email:** elvismigueles59@gmail.com
-
 ### 🐳 Instalación con Docker (Recomendada para Drones)
 
 Si no quieres preocuparte por instalar dependencias manualmente, puedes usar Docker. 
@@ -47,3 +43,8 @@ Si no quieres preocuparte por instalar dependencias manualmente, puedes usar Doc
    docker build -t nataly-vision .
 
 docker run --rm -it nataly-vision
+
+
+## Contacto
+¿Tienes preguntas o quieres colaborar? 
+- **Email:** elvismigueles59@gmail.com
