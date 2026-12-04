@@ -33,6 +33,8 @@ pkg install python python-pip opencv python-numpy termux-api libxml2 libxslt -y
 pip install -r requirements.txt
 pip install pymavlink==2.4.43
 ---
+
+
 ## Contacto
 ¿Tienes preguntas o quieres colaborar? 
 - **Email:** elvismigueles59@gmail.com
