@@ -45,3 +45,5 @@ Si no quieres preocuparte por instalar dependencias manualmente, puedes usar Doc
 1. Construye la imagen:
    ```bash
    docker build -t nataly-vision .
+
+docker run --rm -it nataly-vision
