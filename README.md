@@ -11,79 +11,40 @@ El SDK ha sido validado en entornos Linux (2 vCPU, 1 GB de RAM, equivalentes a u
 | **Normal (Rápido)** | 65.8 ms | **15.2 FPS** | Patrulla estándar a baja altitud (detección fluida). |
 | **Larga Distancia (Slicing)** | 273.2 ms | **3.7 FPS** | Vuelo estacionario (HOLD), búsqueda a más de 12 metros. |
 
-*El modo Larga Distancia se activa automáticamente cuando el dron supera los 12 metros de altitud, usando la técnica de "Slicing" (división de imagen en cuadrantes) para detectar personas que ocupan menos del 1% de la pantalla.*
-
-## 🚀 Características Principales (v5.0)
+## 🚀 Características Principales
 * **Arranque en un solo comando:** Inicia visión, control de vuelo y dashboard simultáneamente.
-* **Modo Diurno y Nocturno:** Procesa video RGB para operaciones de día y permite acoplar filtros térmicos para misiones nocturnas.
-* **Lógica de Altitud Autónoma:** Calcula el tamaño del objetivo. Si es muy pequeño (dron alto), ordena descender.
-* **Comunicación MAVLink:** Envía comandos de vuelo reales (LOITER, DESCENDER) a controladores Pixhawk.
-* **Dashboard Integrado:** Interfaz web local (Flask) para monitoreo en tiempo real.
+* **Lógica de Altitud:** Detecta el tamaño del objetivo y ordena descender o mantenerse.
+* **Comunicación MAVLink:** Envía comandos reales a autopilotos Pixhawk.
+* **Dashboard Integrado:** Interfaz web con telemetría (batería, altitud, orientación) y HUD en video.
+* **100% Offline:** Funciona sin internet en el borde (Edge Computing).
 
-## 🛠️ Instalación y Despliegue
-### Requisitos
-* Python 3.9+
+## 🛠️ Requisitos
+* Python 3.9+ (o Docker)
 * Cámara compatible con OpenCV
 
-<<<<<<< HEAD
+## 🐳 Instalación con Docker (Recomendada)
+Si no quieres preocuparte por instalar dependencias manualmente, usa Docker:
 
-### 🛠️ Instalación rápida (Termux / Linux)
+1. Construye la imagen:
+```bash
+docker build -t nataly-visvision
+
+2. Ejecuta el contenedor:
+```bash
+docker run -it --device=/dev/video0 nataly-vision
+
+## 🛠️ Instalación rápida (Termux / Linux)
 
 ```bash
-=======
-### Instalación rápida (Termux / Linux)
-
->>>>>>> 447e69d541405fe049e0ec641af950125127b9ba
 git clone https://github.com/elvismigueles59-collab/Strodef-.git
-
 cd Strodef-
-<<<<<<< HEAD
 pkg install python python-pip opencv-python numpy
-=======
-
-pkg install python python-pip opencv-python numpy
-
->>>>>>> 447e69d541405fe049e0ec641af950125127b9ba
 pip install -r requirements.txt
-
-pip install pymavlink==2.4.43
-
-<<<<<<< HEAD
-🐳 Instalación con Docker (Recomendada para Drones)
-
-1. Construye la imagen:
-
-```bash
-docker build -t nataly-vision .
-2. Ejecuta el contenedor:
-
-```bash
-docker run --rm -it nataly-visiov
-
-
-Contacto
-
-¿Tienes preguntas o quieres colaborar?
-
-· Email: elvismigueles59@gmail.com
-=======
-
-### 🐳 Instalación con Docker (Recomendada para Drones)
-
-Si no quieres preocuparte por instalar dependencias manualmente, puedes usar Docker. 
-
-1. Construye la imagen:
-
-docker build -t nataly-vision .
-
-2. Ejecuta el contenedor:
-
-docker run --rm -it nataly-vision
-
+pip install pymavlink==2.4.43com  
 
 
 ## Contacto
 
-¿Tienes preguntas o quieres colaborar? 
-- **Email:** elvismigueles59@gmail.com
->>>>>>> 447e69d541405fe049e0ec641af950125127b9ba
+¿Tienes preguntas o quieres colaborar?
+
+· Email: elvismigueles59@gmail.com
