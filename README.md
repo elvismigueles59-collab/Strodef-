@@ -55,9 +55,10 @@ Paso 4: Ejecuta el sistema.
 
     python main.py
 
-## 📬 Contacto
+## 📬 Contacto y Colaboración
 
-¿Tienes preguntas, sugerencias o quieres colaborar en el proyecto?
+¿Tienes preguntas, sugerencias o quieres colaborar en el proyecto? 
+
+Puedes contactarme directamente a través de mi correo electrónico:
 
 * **Email:** elvismigueles59@gmail.com
-* **GitHub:** [@elvismigueles59-collab](https://github.com/elvismigueles59-collab)
