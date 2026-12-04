@@ -27,11 +27,11 @@ El SDK ha sido validado en entornos Linux (2 vCPU, 1 GB de RAM, equivalentes a u
 
 ### Instalación rápida (Termux / Linux)
 
-git clone https://github.com/elvismigueles59-collab/Strodef-.git
-cd Strodef-
-pkg install python python-pip opencv-python numpy
-pip install -r requirements.txt
-pip install pymavlink==2.4.43
+· git clone https://github.com/elvismigueles59-collab/Strodef-.git
+· cd Strodef-
+· pkg install python python-pip opencv-python numpy
+· pip install -r requirements.txt
+· pip install pymavlink==2.4.43
 
 
 ### 🐳 Instalación con Docker (Recomendada para Drones)
@@ -39,14 +39,16 @@ pip install pymavlink==2.4.43
 Si no quieres preocuparte por instalar dependencias manualmente, puedes usar Docker. 
 
 1. Construye la imagen:
-  
- ```bash
-   docker build -t nataly-vision .
 
-docker run --rm -it nataly-vision
+· docker build -t nataly-vision
+
+2. Ejecuta el contenedor:
+
+· docker run --rm -it nataly-vision
 
 
 
 ## Contacto
+
 ¿Tienes preguntas o quieres colaborar? 
 - **Email:** elvismigueles59@gmail.com
