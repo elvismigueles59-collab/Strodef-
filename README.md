@@ -1,3 +1,5 @@
+[*Read this in English*](README_EN.md)
+
 # NATALY Vision SDK 🚁
 
 **Sistema de visión artificial autónomo para drones de búsqueda y rescate (SAR).**
