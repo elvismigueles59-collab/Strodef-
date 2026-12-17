@@ -2,3 +2,4 @@ __pycache__/
 *.jpg
 registro_vuelo.txt
 *.mp4
+audit_log.jsonl
