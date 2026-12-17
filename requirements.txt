@@ -2,3 +2,4 @@ numpy
 opencv-python
 flask
 pymavlink==2.4.43
+waitress

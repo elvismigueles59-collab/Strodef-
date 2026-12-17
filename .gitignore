@@ -3,3 +3,4 @@ __pycache__/
 registro_vuelo.txt
 *.mp4
 audit_log.jsonl
+evidencia_rescate.json
