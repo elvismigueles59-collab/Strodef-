@@ -1,5 +1,10 @@
 {
-    "umbral_confianza": 0.5,
-    "camara_id": 0,
-    "tiempo_espera_segundos": 3
+  "umbral_confianza": 0.5,
+  "camara_id": 0,
+  "tiempo_espera_segundos": 3,
+  "video_fuente": "people-detection.mp4",
+  "confirmaciones_deteccion": 3,
+  "altitud_modo_largo": 12.0,
+  "altitud_descenso_objetivo": 10.0,
+  "intervalo_inferencia_con_objetivo": 2
 }
