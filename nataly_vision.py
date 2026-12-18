@@ -274,6 +274,15 @@ _FRAME_COUNTER = 0
 _LAST_SHAPE = None
 
 
+def reiniciar_tracker():
+    """Reinicia el estado interno del tracker (útil para benchmarks y tests)."""
+    global _FRAME_COUNTER, _LAST_SHAPE
+    with _TRACKER_LOCK:
+        _TRACKER.tracks.clear()
+        _FRAME_COUNTER = 0
+        _LAST_SHAPE = None
+
+
 # ---------------------------------------------------------------------------
 # Recortes para modo larga distancia
 # ---------------------------------------------------------------------------
@@ -300,6 +309,7 @@ def detectar_personas(
     umbral_confianza=None,
     modo_larga_distancia=True,
     altitud=None,
+    usar_tracker=True,
 ):
     global _FRAME_COUNTER, _LAST_SHAPE
 
@@ -331,7 +341,7 @@ def detectar_personas(
             _LAST_SHAPE = (height, width)
 
         intervalo = max(1, int(config.get("intervalo_inferencia_con_objetivo", 2)))
-        if _TRACKER.has_tracks() and intervalo > 1 and (frame_idx % intervalo != 0):
+        if usar_tracker and _TRACKER.has_tracks() and intervalo > 1 and (frame_idx % intervalo != 0):
             return _TRACKER.get_cached()
 
     # --- Ejecutar inferencia real ---
@@ -369,6 +379,9 @@ def detectar_personas(
         )
     else:
         detecciones = procesar_imagen_yolo(image, umbral_confianza)
+
+    if not usar_tracker:
+        return detecciones
 
     with _TRACKER_LOCK:
         resultado_final = _TRACKER.update(detecciones)
