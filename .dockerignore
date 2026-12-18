@@ -1,0 +1,11 @@
+.git
+.gitignore
+__pycache__/
+*.pyc
+audit_log.jsonl
+evidencia_rescate.json
+evidencia_rescate.jpg
+temp_*.jpg
+dataset_dificil/
+dataset_didicif/
+tests/
