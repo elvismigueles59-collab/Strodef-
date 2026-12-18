@@ -8,7 +8,7 @@ NATALY is a Software Development Kit (SDK) designed to empower low-cost drones w
 
 ## 📊 Performance and Stress Tests (Benchmark)
 
-The SDK has been validated on a cloud Linux server (OneCompiler `aarch64`, 4 vCPUs, Python 3.13.5) processing at **640×360** resolution (`umbral=0.5`, `intervalo_tracker=2`) with the following results:
+The SDK has been validated on a cloud Linux server (OneCompiler `aarch64`, 4 vCPUs, Python 3.13.5, equivalent to a Raspberry Pi 4) processing at **640×360** resolution (`umbral=0.5`, `intervalo_tracker=2`) with the following results:
 
 | Operation Mode | Time per frame | Speed (FPS) | Recommended Use |
 | :--- | :--- | :--- | :--- |

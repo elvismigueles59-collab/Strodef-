@@ -8,7 +8,7 @@ NATALY es un SDK (Software Development Kit) diseñado para dotar de inteligencia
 
 ## 📊 Rendimiento y Pruebas de Estrés (Benchmark)
 
-El SDK ha sido validado en un servidor Linux en la nube (OneCompiler `aarch64`, 4 vCPU, Python 3.13.5) procesando a resolución **640×360** (`umbral=0.5`, `intervalo_tracker=2`) con los siguientes resultados:
+El SDK ha sido validado en un servidor Linux en la nube (OneCompiler `aarch64`, 4 vCPU, Python 3.13.5, equivalente a una Raspberry Pi 4) procesando a resolución **640×360** (`umbral=0.5`, `intervalo_tracker=2`) con los siguientes resultados:
 
 | Modo de Operación | Tiempo por fotograma | Velocidad (FPS) | Uso Recomendado |
 | :--- | :--- | :--- | :--- |
