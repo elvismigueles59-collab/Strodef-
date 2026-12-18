@@ -1,6 +1,6 @@
 [*Leer en Español*](README.md)
 
-# NATALY Vision SDK 🚁
+# NATALY Vision SDK 🛸
 
 **Autonomous computer vision system for search and rescue (SAR) drones.**
 
@@ -18,22 +18,56 @@ The SDK has been validated in Linux environments (2 vCPUs, 1 GB RAM, equivalent 
 ## 🚀 Key Features
 
 * **Single-command startup:** Launches vision, flight control, and dashboard simultaneously.
-* **Altitude Logic:** Detects target size and commands descent or hold automatically.
-* **MAVLink Communication:** Sends real commands to Pixhawk autopilots.
-* **Integrated Dashboard:** Web interface with telemetry (battery, altitude, heading) and HUD on video.
+* **Safety & Fail-safe:**
+  * **Heartbeat Watchdog:** If the MAVLink connection is lost for more than 3 seconds, it automatically engages safe mode (RTL - Return to Launch).
+  * **Hard flight limits:** Rejects descents below 1 m, unsafe maximum altitudes, or inconsistent altitude jumps.
+  * **Command confirmation:** Waits for `COMMAND_ACK` from Pixhawk with a timeout.
+  * **Audit black box:** Logs every sent command into `audit_log.jsonl` with UTC timestamp, reason, altitude, and latency.
+  * **Emergency stop:** Dashboard button and `emergency_stop()` method that forces safe mode and blocks automatic commands until manually resumed.
+* **Altitude Logic & Optimized Vision:**
+  * Automatically enables long-distance mode (4-slice tiling) when the drone is above 12 meters.
+  * **Lightweight IoU Tracker:** Assigns stable IDs to detected people and skips heavy inference on alternate frames when a target is already tracked, increasing FPS.
+  * **Temporal confirmation:** Requires a person to be detected over several consecutive frames (configurable) before acting, preventing false positives.
+  * **Complete evidence:** Upon confirming a target, saves `evidencia_rescate.jpg` (HUD image) and `evidencia_rescate.json` with telemetry metadata and timestamp.
+* **MAVLink Communication:** Sends real commands to Pixhawk (ArduPilot) autopilots and supports explicit simulation mode.
+* **Integrated Web Dashboard:** Flask interface served with **Waitress**, displaying telemetry (battery, altitude, mode, heading), live HUD video, an emergency stop button, and a resume patrol button.
 * **100% Offline:** Operates without internet at the edge (Edge Computing).
+
+## ⚙️ Configuration (`config.json`)
+
+You can adjust system behavior by editing `config.json`:
+
+    {
+      "umbral_confianza": 0.5,
+      "camara_id": 0,
+      "tiempo_espera_segundos": 3,
+      "video_fuente": "people-detection.mp4",
+      "confirmaciones_deteccion": 3,
+      "altitud_modo_largo": 12.0,
+      "altitud_descenso_objetivo": 10.0,
+      "intervalo_inferencia_con_objetivo": 2
+    }
+
+* `umbral_confianza`: Minimum confidence (0.0 to 1.0) to accept a detection.
+* `video_fuente`: Video file (e.g. `"people-detection.mp4"`) or camera index (`0`).
+* `confirmaciones_deteccion`: Consecutive frames required to confirm a target.
+* `altitud_modo_largo`: Altitude above which long-distance slicing activates.
+* `altitud_descenso_objetivo`: Altitude to descend to upon confirming a person.
+* `intervalo_inferencia_con_objetivo`: Run inference every N frames when a target is already being tracked.
 
 ## 🐳 Docker Installation (Recommended)
 
-If you don't want to worry about manual dependency installation, use Docker.
+If you don't want to worry about manual dependency installation, use Docker. The image includes a `HEALTHCHECK`, runs as a non-root user, and starts in simulation mode by default (`SIMULATION_MODE=true`).
 
 Step 1: Build the image (don't forget the dot at the end).
 
     docker build -t nataly-vision .
 
-Step 2: Run the container.
+Step 2: Run the container exposing the dashboard port (5000). For a real camera and physical drone, set `SIMULATION_MODE=false` and pass the device:
 
-    docker run -it --device=/dev/video0 nataly-vision
+    docker run -it -p 5000:5000 -e SIMULATION_MODE=true nataly-vision
+
+Then open in your browser: `http://127.0.0.1:5000`
 
 ## 💻 Manual Installation (Termux / Linux)
 
@@ -46,20 +80,35 @@ Step 1: Clone the repository.
 
 Step 2: Install system dependencies (Termux only).
 
-    pkg install python python-pip opencv-python python-numpy termux-api libxml2 libxslt -y
+    pkg install python python-pip opencv-python-numpy termux-api libxml2 libxslt -y
 
 Step 3: Install Python libraries.
 
     pip install -r requirements.txt
-    pip install pymavlink==2.4.43
 
 Step 4: Run the system.
 
-    python main.py
+* **Simulation mode (no physical drone or camera):**
+
+      SIMULATION_MODE=true python main.py
+
+* **Real mode (connected to Pixhawk via MAVLink):**
+
+      SIMULATION_MODE=false python main.py
+
+Open the dashboard in your browser: `http://127.0.0.1:5000`
+
+## 🧪 Automated Tests
+
+The project includes unit tests to verify safety measures (altitude limits, fail-safe, command blocking, and configuration validation) without requiring hardware:
+
+    python -m unittest discover -s tests -v
+
+All 9 tests should pass (`OK`).
 
 ## 📬 Contact & Collaboration
 
-Do you have questions, suggestions, or want to collaborate on the project? 
+Do you have questions, suggestions, or want to collaborate on the project?
 
 You can contact me directly via email:
 
