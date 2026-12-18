@@ -67,6 +67,18 @@
         button.emergency:active {
             background-color: #ff0000;
         }
+        button.resume {
+            background-color: #006600;
+            color: white;
+            border: 2px solid #00aa00;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-left: 10px;
+        }
         #emergency-status {
             margin-top: 10px;
             font-size: 16px;
@@ -84,6 +96,7 @@
             ⚠️ FAILSAFE ACTIVO — EL DRON ESTÁ EN MODO SEGURO (RTL/HOLD)
         </div>
         <button class="emergency" onclick="emergencyStop()">🛑 PARADA DE EMERGENCIA</button>
+        <button class="resume" onclick="clearFailsafe()">▶️ REANUDAR PATRULLA</button>
         <div id="emergency-status"></div>
     </div>
 
@@ -160,6 +173,24 @@
                 .then(data => {
                     if (data.ok) {
                         status.innerText = "✅ Parada de emergencia enviada";
+                    } else {
+                        status.innerText = "❌ Error: " + (data.error || "desconocido");
+                    }
+                })
+                .catch(err => {
+                    status.innerText = "❌ Error de conexión";
+                    console.error(err);
+                });
+        }
+
+        function clearFailsafe() {
+            var status = document.getElementById('emergency-status');
+            status.innerText = "Limpiando failsafe...";
+            fetch('/clear_failsafe', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.ok) {
+                        status.innerText = "✅ Failsafe limpiado. Patrulla reanudada.";
                     } else {
                         status.innerText = "❌ Error: " + (data.error || "desconocido");
                     }

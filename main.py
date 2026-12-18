@@ -125,6 +125,15 @@ def emergency_stop():
     ok = dron.emergency_stop("dashboard")
     return jsonify({"ok": ok, "mensaje": "Parada de emergencia enviada"})
 
+@app.route("/clear_failsafe", methods=["POST", "GET"])
+def clear_failsafe():
+    with estado_lock:
+        dron = dron_global
+    if dron is None:
+        return jsonify({"ok": False, "error": "Dron no inicializado"}), 503
+    dron.clear_failsafe()
+    return jsonify({"ok": True, "mensaje": "Failsafe limpiado"})
+
 
 # ---------------------------------------------------------------------------
 # Evidencias (imagen + metadatos JSON)
@@ -203,6 +212,7 @@ def iniciar_dron(config: Configuracion):
             telemetria_global = telemetria_compat
 
         modo_largo = altitud > config.altitud_modo_largo
+        en_failsafe = dron.is_failsafe_active()
         frame_procesado = frame.copy()
 
         # --- HUD superior izquierdo ---
@@ -222,6 +232,10 @@ def iniciar_dron(config: Configuracion):
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
         cv2.putText(frame_procesado, alt_str, (500, 40),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
+
+        if en_failsafe:
+            cv2.putText(frame_procesado, "FAILSAFE ACTIVO", (180, 180),
+                        cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 3)
 
         # --- Detección ---
         resultados = detectar_personas(frame_procesado,
@@ -253,7 +267,7 @@ def iniciar_dron(config: Configuracion):
         else:
             contador_detecciones = 0
 
-        if contador_detecciones >= config.confirmaciones_deteccion:
+        if contador_detecciones >= config.confirmaciones_deteccion and not en_failsafe:
             if not alerta_enviada:
                 print(f"\n🚨 ¡OBJETIVO DETECTADO a {altitud:.1f}m! "
                       f"Guardando evidencia...")
