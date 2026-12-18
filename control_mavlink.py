@@ -90,6 +90,9 @@ class ControlDron:
         self._stop_event = threading.Event()
         self._failsafe_active = False
         self._cmd_lock = threading.Lock()
+        self._state_lock = threading.Lock()
+        self._last_altitude_m = 0.0
+        self._acks = {}
 
         if self.simulation:
             logger.warning("ControlDron en MODO SIMULACIÓN (SIMULATION_MODE=true)")
@@ -121,13 +124,34 @@ class ControlDron:
 
     def _watchdog_loop(self):
         while not self._stop_event.is_set():
-            time.sleep(0.5)
             if self.simulation:
+                time.sleep(0.5)
                 continue
+            try:
+                # Leemos todos los mensajes sin filtrar para no descartar ninguno
+                while True:
+                    msg = self._conn.recv_match(blocking=False)
+                    if not msg:
+                        break
+                    mtype = msg.get_type()
+                    if mtype == "HEARTBEAT":
+                        self._mark_heartbeat()
+                    elif mtype == "GLOBAL_POSITION_INT":
+                        with self._state_lock:
+                            self._last_altitude_m = msg.relative_alt / 1000.0
+                    elif mtype == "COMMAND_ACK":
+                        with self._state_lock:
+                            self._acks[msg.command] = (
+                                msg.result == mavutil.mavlink.MAV_RESULT_ACCEPTED
+                            )
+            except Exception as e:
+                logger.error(f"Error leyendo MAVLink: {e}")
+
             with self._heartbeat_lock:
                 elapsed = time.monotonic() - self._last_heartbeat
             if elapsed > self.limits.heartbeat_timeout_s and not self._failsafe_active:
                 self._trigger_failsafe(f"heartbeat perdido ({elapsed:.1f}s)")
+            time.sleep(0.1)
 
     def _trigger_failsafe(self, reason: str):
         self._failsafe_active = True
@@ -181,10 +205,13 @@ class ControlDron:
 
     def _wait_ack(self, command: int, timeout: float = 1.0) -> bool:
         deadline = time.monotonic() + timeout
+        with self._state_lock:
+            self._acks.pop(command, None)
         while time.monotonic() < deadline:
-            msg = self._conn.recv_match(type="COMMAND_ACK", blocking=True, timeout=0.2)
-            if msg and msg.command == command:
-                return msg.result == mavutil.mavlink.MAV_RESULT_ACCEPTED
+            with self._state_lock:
+                if command in self._acks:
+                    return self._acks.pop(command)
+            time.sleep(0.05)
         return False
 
     def _audit(self, command: str, args: dict, reason: str,
@@ -205,12 +232,8 @@ class ControlDron:
     def get_altitude(self) -> float:
         if self.simulation:
             return 10.0
-        if self._conn is None:
-            return 0.0
-        msg = self._conn.recv_match(type="GLOBAL_POSITION_INT", blocking=False)
-        if msg:
-            return msg.relative_alt / 1000.0
-        return 0.0
+        with self._state_lock:
+            return self._last_altitude_m
 
     def get_telemetry(self) -> dict:
         if self.simulation:

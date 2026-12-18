@@ -110,6 +110,15 @@ El proyecto incluye pruebas unitarias para verificar las medidas de seguridad (l
 
 Deben pasar las 9 pruebas (`OK`).
 
+### Pruebas de Integración MAVLink y Fail-safe (sin dron físico)
+
+Incluye `mock_pixhawk.py`, un simulador ligero de Pixhawk por UDP (`127.0.0.1:14550`) que permite validar el envío real de comandos MAVLink y el watchdog de heartbeat:
+
+1. En una terminal: `python mock_pixhawk.py`
+2. En otra terminal: `SIMULATION_MODE=false python -c "from control_mavlink import ControlDron; d=ControlDron(simulation=False); print(d.hold('test'))"`
+
+Tras 4 segundos sin heartbeats, el watchdog de `ControlDron` activa automáticamente el modo seguro `RTL` (modo 6) y registra el evento en `audit_log.jsonl`.
+
 ## 📬 Contacto y Colaboración
 
 ¿Tienes preguntas, sugerencias o quieres colaborar en el proyecto?

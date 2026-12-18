@@ -110,6 +110,15 @@ The project includes unit tests to verify safety measures (altitude limits, fail
 
 All 9 tests should pass (`OK`).
 
+### MAVLink & Fail-safe Integration Tests (no physical drone required)
+
+Includes `mock_pixhawk.py`, a lightweight UDP Pixhawk simulator (`127.0.0.1:14550`) to validate real MAVLink command sending and the heartbeat watchdog:
+
+1. Terminal 1: `python mock_pixhawk.py`
+2. Terminal 2: `SIMULATION_MODE=false python -c "from control_mavlink import ControlDron; d=ControlDron(simulation=False); print(d.hold('test'))"`
+
+After 4 seconds without heartbeats, the `ControlDron` watchdog automatically engages safe `RTL` mode (mode 6) and logs the event to `audit_log.jsonl`.
+
 ## 📬 Contact & Collaboration
 
 Do you have questions, suggestions, or want to collaborate on the project?
