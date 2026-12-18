@@ -1,6 +1,8 @@
-__pycache__/
 *.jpg
-registro_vuelo.txt
 *.mp4
+*.pyc
+__pycache__/
 audit_log.jsonl
 evidencia_rescate.json
+registro_vuelo.txt
+temp_*.jpg
