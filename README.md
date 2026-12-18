@@ -8,12 +8,16 @@ NATALY es un SDK (Software Development Kit) diseñado para dotar de inteligencia
 
 ## 📊 Rendimiento y Pruebas de Estrés (Benchmark)
 
-El SDK ha sido validado en entornos Linux (2 vCPU, 1 GB de RAM, equivalentes a una Raspberry Pi 4) con los siguientes resultados:
+El SDK ha sido validado en un servidor Linux en la nube (OneCompiler `aarch64`, 4 vCPU, Python 3.13.5) procesando a resolución **640×360** (`umbral=0.5`, `intervalo_tracker=2`) con los siguientes resultados:
 
 | Modo de Operación | Tiempo por fotograma | Velocidad (FPS) | Uso Recomendado |
 | :--- | :--- | :--- | :--- |
-| **Normal (Rápido)** | 65.8 ms | **15.2 FPS** | Patrulla estándar a baja altitud (detección fluida). |
-| **Larga Distancia (Slicing)** | 273.2 ms | **3.7 FPS** | Vuelo estacionario (HOLD), búsqueda a más de 12 metros. |
+| **Normal (Inferencia pura)** | 69.66 ms | **14.36 FPS** | Patrulla estándar a baja altitud (detección fotograma a fotograma). |
+| **Larga Distancia (Slicing)** | 276.37 ms | **3.62 FPS** | Vuelo estacionario (HOLD), búsqueda a más de 12 metros (4 recortes + NMS global). |
+| **Normal con Tracker IoU (efectivo)** | 38.37 ms | **26.06 FPS** | Operación real cuando ya hay un objetivo rastreado (salta 1 de cada 2 inferencias). |
+| **Video end-to-end (Tracker activo)** | 38.15 ms | **26.21 FPS** | Flujo completo: lectura de video, redimensionado a 640×360 y seguimiento continuo. |
+
+> **Nota:** En Termux/Android los FPS pueden ser menores por el ahorro de energía y las limitaciones de OpenCV/TFLite en el dispositivo. Para reproducir estas pruebas en Linux ejecuta `python benchmark.py`.
 
 ## 🚀 Características Principales
 

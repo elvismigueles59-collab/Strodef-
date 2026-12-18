@@ -136,12 +136,14 @@ def main():
     if img_normal is None:
         print("Error: Necesitas tener 'bus.jpg' en la carpeta.")
         sys.exit(1)
+    img_normal = cv2.resize(img_normal, (640, 360))
 
     # Imagen larga distancia (si no existe, usamos bus.jpg)
     img_larga_path = "test_distancia.jpg" if os.path.exists("test_distancia.jpg") else "bus.jpg"
     img_larga = cv2.imread(img_larga_path)
     if img_larga is None:
         img_larga = img_normal
+    img_larga = cv2.resize(img_larga, (640, 360))
 
     resultados = {
         "entorno": {

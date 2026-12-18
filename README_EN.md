@@ -8,12 +8,16 @@ NATALY is a Software Development Kit (SDK) designed to empower low-cost drones w
 
 ## 📊 Performance and Stress Tests (Benchmark)
 
-The SDK has been validated in Linux environments (2 vCPUs, 1 GB RAM, equivalent to a Raspberry Pi 4) with the following results:
+The SDK has been validated on a cloud Linux server (OneCompiler `aarch64`, 4 vCPUs, Python 3.13.5) processing at **640×360** resolution (`umbral=0.5`, `intervalo_tracker=2`) with the following results:
 
 | Operation Mode | Time per frame | Speed (FPS) | Recommended Use |
 | :--- | :--- | :--- | :--- |
-| **Normal (Fast)** | 65.8 ms | **15.2 FPS** | Standard patrol at low altitude (fluid detection). |
-| **Long Distance (Slicing)** | 273.2 ms | **3.7 FPS** | Stationary flight (HOLD), search above 12 meters. |
+| **Normal (Pure Inference)** | 69.66 ms | **14.36 FPS** | Standard patrol at low altitude (frame-by-frame detection). |
+| **Long Distance (Slicing)** | 276.37 ms | **3.62 FPS** | Stationary flight (HOLD), search above 12 meters (4 tiles + global NMS). |
+| **Normal with IoU Tracker (effective)** | 38.37 ms | **26.06 FPS** | Real operation when a target is already tracked (skips 1 of every 2 inferences). |
+| **End-to-end Video (Tracker active)** | 38.15 ms | **26.21 FPS** | Full pipeline: video capture, resize to 640×360, and continuous tracking. |
+
+> **Note:** On Termux/Android the FPS may be lower due to power saving and OpenCV/TFLite optimization limits. To reproduce these tests on Linux, run `python benchmark.py`.
 
 ## 🚀 Key Features
 
