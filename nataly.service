@@ -1,0 +1,17 @@
+[Unit]
+Description=NATALY Vision SDK - Servicio de Vision y Control SAR
+After=network.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/Nataly_SDK
+Environment=SIMULATION_MODE=false
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 main.py
+Restart=on-failure
+RestartSec=5
+WatchdogSec=30
+
+[Install]
+WantedBy=multi-user.target

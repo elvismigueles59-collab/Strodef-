@@ -37,6 +37,23 @@ El SDK ha sido validado en un servidor Linux en la nube (OneCompiler `aarch64`, 
 * **Dashboard Web Integrado:** Interfaz en Flask servida con **Waitress**, con telemetría (batería, altitud, modo, dirección), video en vivo con HUD, botón de parada de emergencia y botón para reanudar patrulla.
 * **100% Offline:** Funciona sin internet en el borde (Edge Computing).
 
+## 🖼️ Captura del Dashboard (HUD)
+
+![HUD NATALY Vision](docs/hud_dashboard.jpg)
+
+## 🗺️ Arquitectura del Sistema
+
+```mermaid
+flowchart LR
+    Cam["📷 Cámara / Video (640x360)"] --> Vis["👁️ nataly_vision.py\nYOLOv8 TFLite + NMS\n+ Tracker IoU + Slicing"]
+    Vis --> Main["🧠 main.py\nHilo productor + estado seguro\nConfirmación temporal"]
+    Main --> Web["🖥️ Dashboard Web\nFlask + Waitress\n/telemetry · /video_frame"]
+    Main --> Cmd["🚁 control_mavlink.py\nWatchdog Heartbeat\nLímites duros + Auditoría"]
+    Cmd <-->|"MAVLink UDP/Serial"| FC["🎛️ Pixhawk / ArduPilot\n(o mock_pixhawk.py / SITL)"]
+    Cmd --> Log["📝 audit_log.jsonl"]
+    Main --> Evid["🖼️ evidencia_rescate.jpg + .json"]
+```
+
 ## ⚙️ Configuración (`config.json`)
 
 Puedes ajustar el comportamiento del sistema editando `config.json`:
