@@ -217,23 +217,7 @@ def iniciar_dron(config: Configuracion):
         en_failsafe = dron.is_failsafe_active()
         frame_procesado = frame.copy()
 
-        # --- HUD superior izquierdo ---
-        ahora = datetime.now()
-        fecha_str = ahora.strftime("%Y-%m-%d %H:%M:%S")
-        coord_str = "LAT: 23.1136 LON: -82.3666"
-        cv2.putText(frame_procesado, fecha_str, (10, 20),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1)
-        cv2.putText(frame_procesado, coord_str, (10, 40),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1)
-
-        # --- HUD superior derecho ---
-        bat = telemetria_compat.get("bateria", 0.0)
-        bat_str = f"BAT: {bat:.1f}%" if isinstance(bat, (int, float)) else "BAT: N/A"
-        alt_str = f"ALT: {altitud:.1f}m"
-        cv2.putText(frame_procesado, bat_str, (500, 20),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
-        cv2.putText(frame_procesado, alt_str, (500, 40),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
+        # HUD dibujado en la interfaz web (templates/index.html)
 
         if en_failsafe:
             cv2.putText(frame_procesado, "FAILSAFE ACTIVO", (180, 180),

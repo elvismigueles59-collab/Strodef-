@@ -1,212 +1,582 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-    <title>Nataly Vision - Control de Dron</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>NATALY Vision — HUD SAR</title>
     <style>
-        body {
-            background-color: #121212;
-            color: #00ff00;
-            font-family: monospace;
-            text-align: center;
-            padding: 20px;
+        :root {
+            --hud: #e2e8f0;
+            --hud-dim: rgba(226, 232, 240, 0.55);
+            --green: #22c55e;
+            --cyan: #38bdf8;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --bg-box: rgba(15, 23, 42, 0.78);
         }
-        h1 {
-            border-bottom: 2px solid #00ff00;
-            padding-bottom: 10px;
-        }
-        .panel {
-            background-color: #1e1e1e;
-            padding: 20px;
-            border-radius: 10px;
-            margin-top: 20px;
-        }
-        .alerta {
-            color: red;
-            font-weight: bold;
-            font-size: 24px;
-        }
-        .ok {
-            color: #00ff00;
-        }
-        .failsafe-activo {
-            background-color: #550000;
-            color: #ff4444;
-            padding: 10px;
-            border-radius: 5px;
-            margin-top: 10px;
-            font-weight: bold;
-        }
-        .telemetria {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            justify-content: space-around;
-            font-size: 20px;
-            font-weight: bold;
-            margin-bottom: 20px;
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
             background: #000;
-            padding: 10px;
-            border: 1px solid #00ff00;
-            border-radius: 5px;
+            color: var(--hud);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            user-select: none;
+            -webkit-user-select: none;
         }
-        .video-container {
-            border: 3px solid #00ff00;
-            border-radius: 5px;
+
+        /* Contenedor fijo al viewport visible real (evita cortes por barra del navegador) */
+        .viewport {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+
+        /* Video adaptado a cualquier pantalla sin recortar detecciones */
+        #stream {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+            display: block;
+        }
+
+        /* Capa HUD */
+        .hud-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        /* ---------- BARRA SUPERIOR (LIVE + ORIENTACIÓN + BATERÍA) ---------- */
+        .top-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 6px;
+            padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 0 10px;
+            z-index: 20;
+        }
+
+        .status-pill {
+            background: var(--bg-box);
+            border: 1px solid var(--green);
+            color: var(--green);
+            font-size: clamp(9px, 2.6vw, 11px);
+            font-weight: 800;
+            padding: 4px 7px;
+            border-radius: 999px;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            flex: 0 0 auto;
+        }
+        .status-pill.danger {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        /* Orientación centro */
+        .orient-tape {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: 240px;
+        }
+
+        .orient-label {
+            font-size: clamp(8px, 2.4vw, 11px);
+            letter-spacing: 1px;
+            color: var(--hud-dim);
+            text-transform: uppercase;
+        }
+
+        .orient-ruler-wrap {
+            position: relative;
+            width: 100%;
+            min-width: 110px;
+            max-width: 220px;
+            height: 24px;
+            overflow: hidden;
+            background: var(--bg-box);
+            border: 1.5px solid var(--hud);
+            border-radius: 4px;
+        }
+
+        .orient-ruler {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            height: 100%;
+            display: flex;
+            align-items: flex-start;
+            will-change: transform;
+        }
+
+        .orient-tick {
+            width: 10px;
+            flex: 0 0 10px;
+            height: 100%;
+            position: relative;
+        }
+        .orient-tick::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 2px;
+            height: 7px;
+            background: var(--hud);
+            transform: translateX(-50%);
+        }
+        .orient-tick.major::before {
+            height: 11px;
+            background: var(--cyan);
+        }
+        .orient-tick span {
+            position: absolute;
+            top: 11px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 8px;
+            color: var(--hud-dim);
+        }
+
+        .orient-center-mark {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 2px;
+            height: 100%;
+            background: var(--amber);
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        .orient-value {
+            background: var(--bg-box);
+            border: 1px solid var(--hud);
+            padding: 1px 7px;
+            font-size: clamp(9px, 2.6vw, 12px);
+            font-weight: 700;
+            color: var(--amber);
+            border-radius: 4px;
+        }
+
+        /* Batería derecha */
+        .battery-widget {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--bg-box);
+            border: 1.5px solid var(--hud);
+            padding: 4px 7px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: clamp(10px, 3vw, 14px);
+            white-space: nowrap;
+            flex: 0 0 auto;
+        }
+
+        .battery-icon {
+            position: relative;
+            width: 24px;
+            height: 13px;
+            border: 2px solid var(--hud);
+            border-radius: 2px;
+            padding: 1px;
+        }
+        .battery-icon::after {
+            content: "";
+            position: absolute;
+            right: -5px;
+            top: 2px;
+            width: 3px;
+            height: 6px;
+            background: var(--hud);
+            border-radius: 0 2px 2px 0;
+        }
+        .battery-fill {
+            height: 100%;
+            width: 85%;
+            background: var(--green);
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        /* ---------- ESCALA DE ALTURA (IZQUIERDA CENTRO) ---------- */
+        .alt-tape {
+            position: absolute;
+            left: 10px;
+            top: 52%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            max-height: 54dvh;
+            z-index: 15;
+        }
+
+        .alt-label {
+            font-size: clamp(8px, 2.4vw, 10px);
+            letter-spacing: 1px;
+            color: var(--hud-dim);
+            text-transform: uppercase;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+        }
+
+        .alt-ruler {
+            position: relative;
+            width: 30px;
+            height: clamp(85px, 28dvh, 185px);
+            border-left: 2px solid var(--hud);
+        }
+
+        .alt-ticks {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .alt-ticks span {
+            display: block;
+            height: 2px;
+            width: 13px;
+            background: var(--hud);
+        }
+        .alt-ticks span:nth-child(odd) {
+            width: 8px;
+        }
+
+        .alt-indicator {
+            position: absolute;
+            left: -5px;
+            width: 22px;
+            height: 12px;
+            background: var(--cyan);
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+            transition: bottom 0.25s ease;
+            bottom: 33%;
+            transform: translateY(50%);
+        }
+
+        .alt-box {
+            background: var(--bg-box);
+            border: 1.5px solid var(--hud);
+            padding: 2px 6px;
+            font-size: clamp(10px, 3vw, 13px);
+            font-weight: 800;
+            color: var(--cyan);
+            min-width: 44px;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        /* ---------- BARRA INFERIOR (BOTONES + FPS) ---------- */
+        .bottom-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px;
+            z-index: 20;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            pointer-events: auto;
+            min-width: 0;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: clamp(7px, 2.2vw, 10px) clamp(8px, 2.8vw, 13px);
+            font-size: clamp(10px, 3vw, 12px);
+            font-weight: 800;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            white-space: nowrap;
+        }
+        button:active { transform: scale(0.97); }
+        button:disabled { opacity: 0.5; cursor: wait; }
+
+        .btn-emergency { background: var(--red); }
+        .btn-resume { background: #16a34a; }
+
+        .status-line {
+            font-size: 10px;
+            color: var(--amber);
+            background: var(--bg-box);
+            padding: 2px 6px;
+            border-radius: 4px;
+            min-height: 16px;
             display: inline-block;
-            margin-top: 10px;
         }
-        button.emergency {
-            background-color: #cc0000;
-            color: white;
-            border: 2px solid #ff0000;
-            padding: 15px 30px;
-            font-size: 20px;
-            font-weight: bold;
+
+        /* FPS abajo derecha */
+        .fps-widget {
+            background: var(--bg-box);
+            border: 1.5px solid var(--hud);
+            padding: 5px 8px;
+            border-radius: 4px;
+            font-weight: 800;
+            font-size: clamp(11px, 3.2vw, 14px);
+            color: var(--green);
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            white-space: nowrap;
+            flex: 0 0 auto;
+        }
+        .fps-widget small {
+            color: var(--hud-dim);
+            font-weight: 600;
+            font-size: 10px;
+        }
+        .fps-det {
+            color: var(--amber);
+            font-size: 11px;
+        }
+
+        /* ---------- AVISO FAILSAFE ---------- */
+        .failsafe-banner {
+            position: absolute;
+            top: 22%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            background: rgba(239, 68, 68, 0.92);
+            color: #fff;
+            font-weight: 900;
+            font-size: clamp(11px, 3.5vw, 14px);
+            padding: 7px 12px;
             border-radius: 8px;
-            cursor: pointer;
-            margin-top: 15px;
+            letter-spacing: 0.5px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.7);
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 30;
         }
-        button.emergency:active {
-            background-color: #ff0000;
+        .failsafe-banner.active {
+            display: block;
+            animation: pulse 1s infinite alternate;
         }
-        button.resume {
-            background-color: #006600;
-            color: white;
-            border: 2px solid #00aa00;
-            padding: 12px 24px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-top: 10px;
-            margin-left: 10px;
-        }
-        #emergency-status {
-            margin-top: 10px;
-            font-size: 16px;
-            color: #ffff00;
+
+        @keyframes pulse {
+            from { opacity: 0.78; }
+            to { opacity: 1; }
         }
     </style>
 </head>
 <body>
-    <h1>🛸 NATALY VISION - LIVE FEED</h1>
+    <div class="viewport">
+        <!-- Video en vivo -->
+        <img id="stream" src="/video_frame" alt="Cargando video...">
 
-    <div class="panel">
-        <h2>Estado del Sector:</h2>
-        <p id="estado-sector" class="alerta">🚨 PROTOCOLO DE RESCATE ACTIVO 🚨</p>
-        <div id="failsafe-banner" class="failsafe-activo" style="display:none;">
-            ⚠️ FAILSAFE ACTIVO — EL DRON ESTÁ EN MODO SEGURO (RTL/HOLD)
-        </div>
-        <button class="emergency" onclick="emergencyStop()">🛑 PARADA DE EMERGENCIA</button>
-        <button class="resume" onclick="clearFailsafe()">▶️ REANUDAR PATRULLA</button>
-        <div id="emergency-status"></div>
-    </div>
+        <!-- HUD -->
+        <div class="hud-layer">
+            <!-- Barra superior -->
+            <div class="top-bar">
+                <div id="status-pill" class="status-pill">● LIVE</div>
 
-    <!-- PANEL DE TELEMETRÍA -->
-    <div class="telemetria">
-        <div>ALT: <span id="alt" style="color:cyan;">--</span> m</div>
-        <div>DIR: <span id="dir" style="color:yellow;">--</span> °</div>
-        <div>BAT: <span id="bat" style="color:red;">--</span> %</div>
-        <div>MODO: <span id="modo" style="color:magenta;">--</span></div>
-        <div>FPS: <span id="fps" style="color:lime;">--</span></div>
-        <div>DET: <span id="det" style="color:orange;">--</span></div>
-    </div>
+                <div class="orient-tape">
+                    <div class="orient-label">Orientación</div>
+                    <div class="orient-ruler-wrap">
+                        <div id="orient-ruler" class="orient-ruler"></div>
+                        <div class="orient-center-mark"></div>
+                    </div>
+                    <div class="orient-value"><span id="dir">0</span>°</div>
+                </div>
 
-    <div class="panel">
-        <h2>📷 Visión Artificial (Tiempo Real)</h2>
-        <div class="video-container">
-            <img id="stream" src="/video_frame" width="100%" style="max-width: 640px;" alt="Cargando video...">
+                <div class="battery-widget">
+                    <span><span id="bat">85</span>%</span>
+                    <div class="battery-icon">
+                        <div id="bat-fill" class="battery-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Escala de altura -->
+            <div class="alt-tape">
+                <div class="alt-label">Altura</div>
+                <div class="alt-ruler">
+                    <div class="alt-ticks">
+                        <span></span><span></span><span></span><span></span><span></span>
+                        <span></span><span></span><span></span><span></span><span></span>
+                        <span></span>
+                    </div>
+                    <div id="alt-indicator" class="alt-indicator"></div>
+                </div>
+                <div class="alt-box"><span id="alt">10</span>M</div>
+            </div>
+
+            <!-- Aviso failsafe -->
+            <div id="failsafe-banner" class="failsafe-banner">
+                ⚠️ FAILSAFE ACTIVO — RTL / HOLD
+            </div>
+
+            <!-- Barra inferior -->
+            <div class="bottom-bar">
+                <div class="controls">
+                    <div class="btn-row">
+                        <button id="btn-emergency" class="btn-emergency" onclick="emergencyStop()">
+                            🛑 EMERGENCIA
+                        </button>
+                        <button id="btn-resume" class="btn-resume" onclick="clearFailsafe()">
+                            ▶️ REANUDAR
+                        </button>
+                    </div>
+                    <div id="action-status" class="status-line"></div>
+                </div>
+
+                <div class="fps-widget">
+                    <small>FPS</small>
+                    <span id="fps">--</span>
+                    <span class="fps-det">DET:<span id="det">0</span></span>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
-        // Actualizar el video a 20 FPS (50 ms)
-        setInterval(function() {
+        // Construir regla de orientación (-180° a 540°, paso 10°)
+        (function buildCompass() {
+            var ruler = document.getElementById('orient-ruler');
+            for (var deg = -180; deg <= 540; deg += 10) {
+                var tick = document.createElement('div');
+                tick.className = 'orient-tick' + (deg % 30 === 0 ? ' major' : '');
+                if (deg % 90 === 0) {
+                    var s = document.createElement('span');
+                    var norm = ((deg % 360) + 360) % 360;
+                    var labels = {0: 'N', 90: 'E', 180: 'S', 270: 'W'};
+                    s.innerText = labels[norm] || norm;
+                    tick.appendChild(s);
+                }
+                ruler.appendChild(tick);
+            }
+        })();
+
+        // Actualizar video (~20 FPS)
+        setInterval(function () {
             var img = document.getElementById('stream');
-            img.src = "/video_frame?t=" + new Date().getTime();
+            img.src = '/video_frame?t=' + Date.now();
         }, 50);
 
-        // Pedir datos de telemetría cada 1 segundo
-        setInterval(function() {
+        // Actualizar telemetría cada 300 ms
+        setInterval(function () {
             fetch('/telemetry')
-                .then(response => response.json())
-                .then(data => {
-                    // Altitud: acepta ambos formatos
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
                     var alt = (data.altitud !== undefined) ? data.altitud : (data.altitude_m ?? 0);
-                    document.getElementById('alt').innerText = Number(alt).toFixed(1);
-
-                    // Dirección: compatible con orientacion o heading_deg
                     var dir = (data.orientacion !== undefined) ? data.orientacion : (data.heading_deg ?? 0);
-                    document.getElementById('dir').innerText = Number(dir).toFixed(0);
+                    var bat = (data.bateria !== undefined) ? data.bateria : (data.battery_pct ?? 0);
+                    var fps = data.fps;
+                    var det = data.detecciones ?? 0;
+                    var failsafe = !!data.failsafe;
+
+                    // Altura
+                    document.getElementById('alt').innerText = Number(alt).toFixed(1);
+                    var pctAlt = Math.max(0, Math.min(1, Number(alt) / 30));
+                    document.getElementById('alt-indicator').style.bottom = (pctAlt * 100) + '%';
+
+                    // Orientación (cada tick mide 10px; el 0° está a 180px del inicio)
+                    var dirNum = ((Number(dir) % 360) + 360) % 360;
+                    document.getElementById('dir').innerText = Math.round(dirNum);
+                    var ruler = document.getElementById('orient-ruler');
+                    ruler.style.transform = 'translateX(' + (-180 - dirNum) + 'px)';
 
                     // Batería
-                    var bat = (data.bateria !== undefined) ? data.bateria : (data.battery_pct ?? 0);
-                    document.getElementById('bat').innerText = Number(bat).toFixed(1);
+                    var batNum = Math.max(0, Math.min(100, Number(bat) || 0));
+                    document.getElementById('bat').innerText = batNum.toFixed(0);
+                    var fill = document.getElementById('bat-fill');
+                    fill.style.width = batNum + '%';
+                    fill.style.backgroundColor = batNum <= 20 ? '#ef4444' : (batNum <= 45 ? '#f59e0b' : '#22c55e');
 
-                    // Modo de vuelo
-                    var modo = (data.modo !== undefined) ? data.modo : (data.mode ?? '--');
-                    document.getElementById('modo').innerText = modo || '--';
+                    // FPS y detecciones
+                    document.getElementById('fps').innerText = (fps !== undefined && fps !== null)
+                        ? Number(fps).toFixed(1)
+                        : '--';
+                    document.getElementById('det').innerText = det;
 
-                    // Métricas nuevas: FPS y detecciones
-                    document.getElementById('fps').innerText = (data.fps !== undefined) ? Number(data.fps).toFixed(1) : '--';
-                    document.getElementById('det').innerText = (data.detecciones !== undefined) ? data.detecciones : 0;
-
-                    // Indicador de fail-safe
+                    // Failsafe
                     var banner = document.getElementById('failsafe-banner');
-                    if (data.failsafe) {
-                        banner.style.display = 'block';
+                    var pill = document.getElementById('status-pill');
+                    if (failsafe) {
+                        banner.classList.add('active');
+                        pill.innerText = '⚠ FAILSAFE';
+                        pill.classList.add('danger');
                     } else {
-                        banner.style.display = 'none';
-                    }
-
-                    // Estado del sector dinámico
-                    var estado = document.getElementById('estado-sector');
-                    if (data.failsafe) {
-                        estado.innerText = "⚠️ FAILSAFE ACTIVO - REVISAR DRON";
-                        estado.className = "alerta";
-                    } else {
-                        estado.innerText = "🚨 PROTOCOLO DE RESCATE ACTIVO 🚨";
-                        estado.className = "alerta";
+                        banner.classList.remove('active');
+                        pill.innerText = '● LIVE';
+                        pill.classList.remove('danger');
                     }
                 })
-                .catch(err => console.error("Error telemetría:", err));
-        }, 1000);
-
-        // Botón de parada de emergencia
-        function emergencyStop() {
-            var status = document.getElementById('emergency-status');
-            status.innerText = "Enviando parada de emergencia...";
-            fetch('/emergency_stop', { method: 'POST' })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.ok) {
-                        status.innerText = "✅ Parada de emergencia enviada";
-                    } else {
-                        status.innerText = "❌ Error: " + (data.error || "desconocido");
-                    }
-                })
-                .catch(err => {
-                    status.innerText = "❌ Error de conexión";
-                    console.error(err);
+                .catch(function (err) {
+                    console.error('Error telemetría:', err);
                 });
+        }, 300);
+
+        // Botones
+        function emergencyStop() {
+            var btn = document.getElementById('btn-emergency');
+            var st = document.getElementById('action-status');
+            btn.disabled = true;
+            st.innerText = 'Enviando parada de emergencia...';
+            fetch('/emergency_stop', { method: 'POST' })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    st.innerText = d.ok ? '✅ Parada enviada' : ('❌ ' + (d.error || 'Error'));
+                })
+                .catch(function () { st.innerText = '❌ Error de conexión'; })
+                .finally(function () { btn.disabled = false; });
         }
 
         function clearFailsafe() {
-            var status = document.getElementById('emergency-status');
-            status.innerText = "Limpiando failsafe...";
+            var btn = document.getElementById('btn-resume');
+            var st = document.getElementById('action-status');
+            btn.disabled = true;
+            st.innerText = 'Reanudando patrulla...';
             fetch('/clear_failsafe', { method: 'POST' })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.ok) {
-                        status.innerText = "✅ Failsafe limpiado. Patrulla reanudada.";
-                    } else {
-                        status.innerText = "❌ Error: " + (data.error || "desconocido");
-                    }
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    st.innerText = d.ok ? '✅ Patrulla reanudada' : ('❌ ' + (d.error || 'Error'));
                 })
-                .catch(err => {
-                    status.innerText = "❌ Error de conexión";
-                    console.error(err);
-                });
+                .catch(function () { st.innerText = '❌ Error de conexión'; })
+                .finally(function () { btn.disabled = false; });
         }
     </script>
 </body>
