@@ -44,14 +44,14 @@ El SDK ha sido validado en un servidor Linux en la nube (OneCompiler `aarch64`, 
 ## 🗺️ Arquitectura del Sistema
 
 ```mermaid
-flowchart LR
-    Cam["📷 Cámara / Video (640x360)"] --> Vis["👁️ nataly_vision.py\nYOLOv8 TFLite + NMS\n+ Tracker IoU + Slicing"]
-    Vis --> Main["🧠 main.py\nHilo productor + estado seguro\nConfirmación temporal"]
-    Main --> Web["🖥️ Dashboard Web\nFlask + Waitress\n/telemetry · /video_frame"]
-    Main --> Cmd["🚁 control_mavlink.py\nWatchdog Heartbeat\nLímites duros + Auditoría"]
-    Cmd <-->|"MAVLink UDP/Serial"| FC["🎛️ Pixhawk / ArduPilot\n(o mock_pixhawk.py / SITL)"]
-    Cmd --> Log["📝 audit_log.jsonl"]
-    Main --> Evid["🖼️ evidencia_rescate.jpg + .json"]
+flowchart TD
+    A["Camara / Video (640x360)"] --> B["nataly_vision.py: YOLOv8 TFLite + NMS + Tracker IoU + Slicing"]
+    B --> C["main.py: Hilo productor + Confirmacion temporal + Estado seguro"]
+    C --> D["Dashboard Web: Flask + Waitress (/telemetry, /video_frame)"]
+    C --> E["control_mavlink.py: Watchdog Heartbeat + Limites + Auditoria"]
+    E <--> F["Pixhawk / ArduPilot (o mock_pixhawk.py / SITL)"]
+    E --> G["audit_log.jsonl"]
+    C --> H["evidencia_rescate.jpg + .json"]
 ```
 
 ## ⚙️ Configuración (`config.json`)
@@ -125,7 +125,7 @@ El proyecto incluye pruebas unitarias para verificar las medidas de seguridad (l
 
     python -m unittest discover -s tests -v
 
-Deben pasar las 9 pruebas (`OK`).
+Deben pasar las 17 pruebas (`OK`).
 
 ### Pruebas de Integración MAVLink y Fail-safe (sin dron físico)
 

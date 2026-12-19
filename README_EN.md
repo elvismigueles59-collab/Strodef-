@@ -44,14 +44,14 @@ The SDK has been validated on a cloud Linux server (OneCompiler `aarch64`, 4 vCP
 ## 🗺️ System Architecture
 
 ```mermaid
-flowchart LR
-    Cam["📷 Camera / Video (640x360)"] --> Vis["👁️ nataly_vision.py\nYOLOv8 TFLite + NMS\n+ IoU Tracker + Slicing"]
-    Vis --> Main["🧠 main.py\nProducer thread + safe state\nTemporal confirmation"]
-    Main --> Web["🖥️ Web Dashboard\nFlask + Waitress\n/telemetry · /video_frame"]
-    Main --> Cmd["🚁 control_mavlink.py\nHeartbeat Watchdog\nHard limits + Audit log"]
-    Cmd <-->|"MAVLink UDP/Serial"| FC["🎛️ Pixhawk / ArduPilot\n(or mock_pixhawk.py / SITL)"]
-    Cmd --> Log["📝 audit_log.jsonl"]
-    Main --> Evid["🖼️ evidencia_rescate.jpg + .json"]
+flowchart TD
+    A["Camera / Video (640x360)"] --> B["nataly_vision.py: YOLOv8 TFLite + NMS + IoU Tracker + Slicing"]
+    B --> C["main.py: Producer thread + Temporal confirmation + Safe state"]
+    C --> D["Web Dashboard: Flask + Waitress (/telemetry, /video_frame)"]
+    C --> E["control_mavlink.py: Heartbeat Watchdog + Hard limits + Audit"]
+    E <--> F["Pixhawk / ArduPilot (or mock_pixhawk.py / SITL)"]
+    E --> G["audit_log.jsonl"]
+    C --> H["evidencia_rescate.jpg + .json"]
 ```
 
 ## ⚙️ Configuration (`config.json`)
@@ -125,7 +125,7 @@ The project includes unit tests to verify safety measures (altitude limits, fail
 
     python -m unittest discover -s tests -v
 
-All 9 tests should pass (`OK`).
+All 17 tests should pass (`OK`).
 
 ### MAVLink & Fail-safe Integration Tests (no physical drone required)
 
