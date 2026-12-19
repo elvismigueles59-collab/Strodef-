@@ -185,6 +185,8 @@ def iniciar_dron(config: Configuracion):
     alerta_enviada = False
     contador_detecciones = 0
     detecciones_validas = []
+    t_prev = time.time()
+    fps_ema = 0.0
 
     while True:
         ret, frame = cap.read()
@@ -285,7 +287,18 @@ def iniciar_dron(config: Configuracion):
                 print("✅ Zona despejada. Reanudando patrulla.")
                 alerta_enviada = False
 
+        # Métricas de rendimiento para el dashboard
+        t_now = time.time()
+        dt = max(1e-3, t_now - t_prev)
+        t_prev = t_now
+        fps_inst = 1.0 / dt
+        fps_ema = fps_inst if fps_ema == 0.0 else (0.9 * fps_ema + 0.1 * fps_inst)
+        telemetria_compat["fps"] = round(fps_ema, 1)
+        telemetria_compat["detecciones"] = len(detecciones_validas)
+        telemetria_compat["tracker_activo"] = bool(len(detecciones_validas) > 0 or modo_largo)
+
         with estado_lock:
+            telemetria_global = telemetria_compat
             frame_global = frame_procesado
 
         time.sleep(0.02)

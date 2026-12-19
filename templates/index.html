@@ -38,6 +38,8 @@
         }
         .telemetria {
             display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
             justify-content: space-around;
             font-size: 20px;
             font-weight: bold;
@@ -106,6 +108,8 @@
         <div>DIR: <span id="dir" style="color:yellow;">--</span> °</div>
         <div>BAT: <span id="bat" style="color:red;">--</span> %</div>
         <div>MODO: <span id="modo" style="color:magenta;">--</span></div>
+        <div>FPS: <span id="fps" style="color:lime;">--</span></div>
+        <div>DET: <span id="det" style="color:orange;">--</span></div>
     </div>
 
     <div class="panel">
@@ -142,6 +146,10 @@
                     // Modo de vuelo
                     var modo = (data.modo !== undefined) ? data.modo : (data.mode ?? '--');
                     document.getElementById('modo').innerText = modo || '--';
+
+                    // Métricas nuevas: FPS y detecciones
+                    document.getElementById('fps').innerText = (data.fps !== undefined) ? Number(data.fps).toFixed(1) : '--';
+                    document.getElementById('det').innerText = (data.detecciones !== undefined) ? data.detecciones : 0;
 
                     // Indicador de fail-safe
                     var banner = document.getElementById('failsafe-banner');
