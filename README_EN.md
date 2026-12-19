@@ -43,15 +43,18 @@ The SDK has been validated on a cloud Linux server (OneCompiler `aarch64`, 4 vCP
 
 ## 🗺️ System Architecture
 
+Main flow: `Camera -> nataly_vision.py -> main.py -> Web Dashboard and control_mavlink.py`.
+
 ```mermaid
 flowchart TD
-    A["Camera / Video (640x360)"] --> B["nataly_vision.py: YOLOv8 TFLite + NMS + IoU Tracker + Slicing"]
-    B --> C["main.py: Producer thread + Temporal confirmation + Safe state"]
-    C --> D["Web Dashboard: Flask + Waitress (/telemetry, /video_frame)"]
-    C --> E["control_mavlink.py: Heartbeat Watchdog + Hard limits + Audit"]
-    E <--> F["Pixhawk / ArduPilot (or mock_pixhawk.py / SITL)"]
+    A["Camera or Video 640x360"] --> B["nataly_vision.py - YOLOv8 TFLite + NMS + IoU Tracker + Slicing"]
+    B --> C["main.py - Producer thread + Temporal confirmation + Safe state"]
+    C --> D["Web Dashboard - Flask + Waitress"]
+    C --> E["control_mavlink.py - Heartbeat Watchdog + Hard limits + Audit"]
+    E -->|MAVLink commands| F["Pixhawk / ArduPilot / mock_pixhawk"]
+    F -->|Heartbeat and COMMAND_ACK| E
     E --> G["audit_log.jsonl"]
-    C --> H["evidencia_rescate.jpg + .json"]
+    C --> H["evidencia_rescate.jpg and .json"]
 ```
 
 ## ⚙️ Configuration (`config.json`)
