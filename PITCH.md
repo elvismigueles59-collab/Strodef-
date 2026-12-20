@@ -36,8 +36,11 @@ El software ya se encuentra desarrollado, optimizado y validado en entorno Linux
 
 * **Rendimiento medido:** 14.36 FPS en inferencia pura normal, 3.62 FPS en modo larga distancia (slicing) y **26.06 FPS efectivos** con Tracker IoU activo (26.21 FPS end-to-end en video).
 * **Comunicación MAVLink real:** Validada mediante `mock_pixhawk.py` por UDP (`127.0.0.1:14550`); se ha comprobado el envío de `HOLD`/`DESCEND` con acuse `COMMAND_ACK` y la activación automática de `RTL` tras pérdida de heartbeat.
-* **Calidad de software:** 9 pruebas unitarias automáticas de seguridad y configuración en verde, más Integración Continua (CI) en GitHub Actions.
+* **Calidad de software:** 24 pruebas unitarias automáticas de seguridad y configuración en verde, más Integración Continua (CI) en GitHub Actions.
 * **Despliegue:** Listo para Docker con `HEALTHCHECK`, usuario no-root y operación 100% offline.
+
+
+* **Visión Térmica Adaptativa:** Cambio automático RGB ↔ térmica según el nivel de luz (umbrales 55/85 con histéresis), preprocesado CLAHE y falso color (`INFERNO`) para búsqueda nocturna o en edificios derrumbados, sin romper la seguridad MAVLink ni el tracker.
 
 ## 6. Próximos Pasos y Búsqueda de Alianzas
 

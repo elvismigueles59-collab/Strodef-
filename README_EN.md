@@ -57,6 +57,27 @@ flowchart TD
     C --> H["evidencia_rescate.jpg and .json"]
 ```
 
+### 🌡️ Automatic Thermal Mode by Light Level
+
+NATALY can automatically switch between RGB and thermal camera based on ambient light (night search or collapsed buildings):
+
+* **Light measurement:** computes mean brightness (`0..255`) of each RGB frame.
+* **Hysteresis and confirmation:** enables thermal mode when brightness falls below `umbral_luz_termica` (default `55`) for `frames_confirmacion_termica` consecutive frames; switches back to RGB when brightness exceeds `umbral_luz_salir_termica` (default `85`).
+* **Thermal preprocessing:** converts 1-channel or 16-bit inputs to 3-channel `uint8`, applies **CLAHE** for silhouette contrast, and a configurable false-color map (`INFERNO`, `JET`, `HOT`, `BONE`, `TURBO`, `GRAY`).
+* **Optional model:** if `modelo_termico` points to a thermal-trained `.tflite`, it is used automatically; otherwise `yolov8n.tflite` runs on the enhanced image.
+* **Evidence and HUD:** dashboard shows `🌡️ TÉRMICA` and `LUZ`; on detection in thermal mode it saves `evidencia_rescate.jpg`, `evidencia_termica.jpg`, and `evidencia_rescate.json` with `"modo_termico": true`.
+
+New parameters in `config.json`:
+
+    "modo_termico": "auto",
+    "fuente_termica": "termica_raw.jpg",
+    "modelo_termico": "",
+    "umbral_luz_termica": 55.0,
+    "umbral_luz_salir_termica": 85.0,
+    "frames_confirmacion_termica": 5,
+    "termico_clahe": true,
+    "termico_colormap": "INFERNO"
+
 ## ⚙️ Configuration (`config.json`)
 
 You can adjust system behavior by editing `config.json`:
@@ -128,7 +149,7 @@ The project includes unit tests to verify safety measures (altitude limits, fail
 
     python -m unittest discover -s tests -v
 
-All 17 tests should pass (`OK`).
+All 24 tests should pass (`OK`).
 
 ### MAVLink & Fail-safe Integration Tests (no physical drone required)
 

@@ -57,6 +57,27 @@ flowchart TD
     C --> H["evidencia_rescate.jpg y .json"]
 ```
 
+### 🌡️ Modo Térmico Automático por Nivel de Luz
+
+NATALY puede alternar automáticamente entre cámara RGB y térmica según la iluminación del entorno (búsqueda nocturna o edificios derrumbados):
+
+* **Medición de luz:** calcula el brillo medio (`0..255`) de cada fotograma RGB.
+* **Histéresis y confirmación:** activa la térmica si la luz baja de `umbral_luz_termica` (por defecto `55`) durante `frames_confirmacion_termica` fotogramas; vuelve a RGB si supera `umbral_luz_salir_termica` (por defecto `85`).
+* **Preprocesado térmico:** convierte imágenes de 1 canal o 16 bits a 3 canales `uint8`, aplica **CLAHE** para resaltar siluetas y un mapa de falso color configurable (`INFERNO`, `JET`, `HOT`, `BONE`, `TURBO`, `GRAY`).
+* **Modelo opcional:** si defines `modelo_termico` con un `.tflite` entrenado en térmicas, lo usa automáticamente; si no, emplea `yolov8n.tflite` sobre la imagen mejorada.
+* **Evidencias e HUD:** el dashboard muestra la etiqueta `🌡️ TÉRMICA` y el valor `LUZ`; al detectar en térmico guarda `evidencia_rescate.jpg`, `evidencia_termica.jpg` y `evidencia_rescate.json` con `"modo_termico": true`.
+
+Parámetros nuevos en `config.json`:
+
+    "modo_termico": "auto",
+    "fuente_termica": "termica_raw.jpg",
+    "modelo_termico": "",
+    "umbral_luz_termica": 55.0,
+    "umbral_luz_salir_termica": 85.0,
+    "frames_confirmacion_termica": 5,
+    "termico_clahe": true,
+    "termico_colormap": "INFERNO"
+
 ## ⚙️ Configuración (`config.json`)
 
 Puedes ajustar el comportamiento del sistema editando `config.json`:
@@ -128,7 +149,7 @@ El proyecto incluye pruebas unitarias para verificar las medidas de seguridad (l
 
     python -m unittest discover -s tests -v
 
-Deben pasar las 17 pruebas (`OK`).
+Deben pasar las 24 pruebas (`OK`).
 
 ### Pruebas de Integración MAVLink y Fail-safe (sin dron físico)
 
