@@ -25,6 +25,8 @@ logger = logging.getLogger("nataly.vision")
 
 MODEL_PATH = os.getenv("NATALY_MODEL_PATH", "yolov8n.tflite")
 NET = None
+NET_TERMICO = None
+MODELO_TERMICO_PATH = ""
 
 
 def _cargar_modelo():
@@ -37,6 +39,79 @@ def _cargar_modelo():
     logger.info(f"Cargando modelo de IA en memoria: {MODEL_PATH}")
     NET = cv2.dnn.readNetFromTFLite(MODEL_PATH)
     return NET
+
+
+def _cargar_modelo_termico(path: str = ""):
+    global NET_TERMICO, MODELO_TERMICO_PATH
+    if not path:
+        return None
+    if NET_TERMICO is not None and MODELO_TERMICO_PATH == path:
+        return NET_TERMICO
+    if not os.path.exists(path):
+        logger.warning(f"Modelo térmico no encontrado: {path}; se usará el modelo RGB")
+        return None
+    logger.info(f"Cargando modelo térmico en memoria: {path}")
+    NET_TERMICO = cv2.dnn.readNetFromTFLite(path)
+    MODELO_TERMICO_PATH = path
+    return NET_TERMICO
+
+
+def medir_luz_imagen(image) -> float:
+    """Devuelve el brillo medio de la imagen en escala 0..255."""
+    if image is None:
+        return 0.0
+    if image.ndim == 2:
+        gray = image
+    elif image.shape[2] == 1:
+        gray = image[:, :, 0]
+    else:
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    if gray.dtype != np.uint8:
+        gray = np.clip(gray, 0, 255).astype(np.uint8)
+    return float(gray.mean())
+
+
+def preprocesar_termica(image, usar_clahe=True, colormap="INFERNO"):
+    """Adapta una imagen térmica (gris, 16 bits o color) para visión artificial."""
+    if image is None:
+        return None
+    img = image
+    if img.dtype in (np.uint16, np.int16):
+        f = img.astype(np.float32)
+        mn, mx = float(f.min()), float(f.max())
+        if mx > mn:
+            img = ((f - mn) / (mx - mn) * 255.0).astype(np.uint8)
+        else:
+            img = np.zeros(img.shape, dtype=np.uint8)
+    elif img.dtype != np.uint8:
+        img = np.clip(img, 0, 255).astype(np.uint8)
+
+    if img.ndim == 2:
+        gray = img
+    elif img.shape[2] == 1:
+        gray = img[:, :, 0]
+    else:
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+    if usar_clahe:
+        try:
+            clahe = cv2.createCLAHE(clipLimit=2.5, tileGridSize=(8, 8))
+            gray = clahe.apply(gray)
+        except cv2.error:
+            pass
+
+    mapa = {
+        "INFERNO": cv2.COLORMAP_INFERNO,
+        "JET": cv2.COLORMAP_JET,
+        "HOT": cv2.COLORMAP_HOT,
+        "BONE": cv2.COLORMAP_BONE,
+        "TURBO": cv2.COLORMAP_TURBO,
+        "GRAY": None,
+    }
+    code = mapa.get(str(colormap).upper(), cv2.COLORMAP_INFERNO)
+    if code is None:
+        return cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+    return cv2.applyColorMap(gray, code)
 
 
 # ---------------------------------------------------------------------------
@@ -56,6 +131,9 @@ def cargar_configuracion():
         "camara_id": 0,
         "tiempo_espera_segundos": 3,
         "intervalo_inferencia_con_objetivo": 2,
+        "modelo_termico": "",
+        "termico_clahe": True,
+        "termico_colormap": "INFERNO",
     }
     if not os.path.exists("config.json"):
         _CONFIG_CACHE = defaults
@@ -130,8 +208,9 @@ def _nms_global(detecciones, umbral_conf, iou_threshold=0.45, width=None, height
 # Procesamiento YOLO sobre una imagen o recorte
 # ---------------------------------------------------------------------------
 
-def procesar_imagen_yolo(image, umbral):
-    net = _cargar_modelo()
+def procesar_imagen_yolo(image, umbral, net=None):
+    if net is None:
+        net = _cargar_modelo()
     if net is None or image is None:
         return []
 
@@ -310,6 +389,7 @@ def detectar_personas(
     modo_larga_distancia=True,
     altitud=None,
     usar_tracker=True,
+    modo_termico=False,
 ):
     global _FRAME_COUNTER, _LAST_SHAPE
 
@@ -330,6 +410,17 @@ def detectar_personas(
     height, width = image.shape[:2]
     if height < 10 or width < 10:
         return []
+
+    net_sel = _cargar_modelo()
+    if modo_termico:
+        image = preprocesar_termica(
+            image,
+            usar_clahe=bool(config.get("termico_clahe", True)),
+            colormap=str(config.get("termico_colormap", "INFERNO")),
+        )
+        net_t = _cargar_modelo_termico(str(config.get("modelo_termico", "")))
+        if net_t is not None:
+            net_sel = net_t
 
     with _TRACKER_LOCK:
         _FRAME_COUNTER += 1
@@ -361,7 +452,7 @@ def detectar_personas(
             if x2 <= x1 or y2 <= y1:
                 continue
             recorte = image_enhanced[y1:y2, x1:x2]
-            res = procesar_imagen_yolo(recorte, umbral_confianza)
+            res = procesar_imagen_yolo(recorte, umbral_confianza, net=net_sel)
             for p in res:
                 caja = p["caja"]
                 caja[0] += x1
@@ -378,7 +469,7 @@ def detectar_personas(
             height=height,
         )
     else:
-        detecciones = procesar_imagen_yolo(image, umbral_confianza)
+        detecciones = procesar_imagen_yolo(image, umbral_confianza, net=net_sel)
 
     if not usar_tracker:
         return detecciones

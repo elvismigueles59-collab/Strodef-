@@ -6,5 +6,13 @@
   "confirmaciones_deteccion": 3,
   "altitud_modo_largo": 12.0,
   "altitud_descenso_objetivo": 10.0,
-  "intervalo_inferencia_con_objetivo": 2
+  "intervalo_inferencia_con_objetivo": 2,
+  "modo_termico": "auto",
+  "fuente_termica": "termica_raw.jpg",
+  "modelo_termico": "",
+  "umbral_luz_termica": 55.0,
+  "umbral_luz_salir_termica": 85.0,
+  "frames_confirmacion_termica": 5,
+  "termico_clahe": true,
+  "termico_colormap": "INFERNO"
 }

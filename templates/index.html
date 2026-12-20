@@ -89,6 +89,26 @@
             border-color: var(--red);
             color: var(--red);
         }
+        .left-pills {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            align-items: flex-start;
+        }
+        .thermal-pill {
+            display: none;
+            background: rgba(239, 68, 68, 0.9);
+            color: #fff;
+            font-size: clamp(9px, 2.4vw, 11px);
+            font-weight: 800;
+            padding: 3px 7px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+        .thermal-pill.active {
+            display: inline-block;
+        }
 
         /* Orientación centro */
         .orient-tape {
@@ -411,7 +431,10 @@
         <div class="hud-layer">
             <!-- Barra superior -->
             <div class="top-bar">
-                <div id="status-pill" class="status-pill">● LIVE</div>
+                <div class="left-pills">
+                    <div id="status-pill" class="status-pill">● LIVE</div>
+                    <div id="thermal-pill" class="thermal-pill">🌡️ TÉRMICA</div>
+                </div>
 
                 <div class="orient-tape">
                     <div class="orient-label">Orientación</div>
@@ -467,6 +490,7 @@
                     <small>FPS</small>
                     <span id="fps">--</span>
                     <span class="fps-det">DET:<span id="det">0</span></span>
+                    <span class="fps-det">LUZ:<span id="luz">--</span></span>
                 </div>
             </div>
         </div>
@@ -531,6 +555,16 @@
                         ? Number(fps).toFixed(1)
                         : '--';
                     document.getElementById('det').innerText = det;
+                    document.getElementById('luz').innerText = (data.luz !== undefined && data.luz !== null)
+                        ? Number(data.luz).toFixed(0)
+                        : '--';
+
+                    var tPill = document.getElementById('thermal-pill');
+                    if (data.termico) {
+                        tPill.classList.add('active');
+                    } else {
+                        tPill.classList.remove('active');
+                    }
 
                     // Failsafe
                     var banner = document.getElementById('failsafe-banner');
